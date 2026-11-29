@@ -31,7 +31,6 @@ export default function NewLineForm({ lines }: { lines: Line[] }) {
     const outboundRef = useRef<HTMLInputElement>(null);
     const inboundRef = useRef<HTMLInputElement>(null);
     const [nameValid, setNameValid] = useState(true);
-    const [idValid, setIdValid] = useState(true);
     const [outboundValid, setOutboundValid] = useState(true);
     const [inboundValid, setInboundValid] = useState(true);
     const [infoText, setInfoText] = useState("");
@@ -64,12 +63,6 @@ export default function NewLineForm({ lines }: { lines: Line[] }) {
         }
     }
 
-    function isIdValid(id: number) {
-        const lineWId = lines.find((line) => line.id == id);
-        if(lineWId) return false;
-        else return true;
-    }
-
     function isFileValid(file: File) {
         if(!file.name.endsWith(".gpx"))
             return false;
@@ -84,10 +77,6 @@ export default function NewLineForm({ lines }: { lines: Line[] }) {
         const isValidName = isNameValid(nameValue);
         setNameValid(isValidName);
 
-        const idValue = Number(idRef.current?.value ?? -1);
-        const isValidId = isIdValid(idValue);
-        setIdValid(isValidId);
-
         const outboundValue = outboundRef.current?.files?.[0];
         const isValidOutbound = !!outboundValue && isFileValid(outboundValue);
         setOutboundValid(isValidOutbound);
@@ -98,7 +87,7 @@ export default function NewLineForm({ lines }: { lines: Line[] }) {
 
         const formData = new FormData(event.currentTarget);
 
-        if(isValidName && isValidId && isValidOutbound && isValidInbound) {
+        if(isValidName && isValidOutbound && isValidInbound) {
             const onSubmitPromise = new Promise(async (resolve, reject) => {
                 try {
                     const result = await processFormData(formData);
@@ -110,7 +99,7 @@ export default function NewLineForm({ lines }: { lines: Line[] }) {
                         outbound: result.data!!.outbound!!,
                         inbound: result.data!!.inbound!!
                     });
-                    router.push('/new-line/edit');
+                    router.push('/new-line/add-stops');
                     resolve(true);
                 } catch (error) {
                     reject(error);
@@ -207,7 +196,7 @@ export default function NewLineForm({ lines }: { lines: Line[] }) {
                     </Field>
                 </div>
 
-                <Field data-invalid={!idValid ? "true" : "false"}>
+                <Field>
                     <FieldLabel htmlFor="id">Line ID</FieldLabel>
                     <div className="flex flex-row gap-4">
                         <Input
@@ -218,15 +207,10 @@ export default function NewLineForm({ lines }: { lines: Line[] }) {
                             ref={idRef}
                             onChange={(e) => setIdValue(e.target.value)}
                             required
-                            aria-invalid={!idValid ? "true" : "false"}
                         />
                         <Button type="button" variant="secondary">Get from STB DB</Button>
                     </div>
-                    <FieldDescription className={cn(
-                        !idValid && "text-destructive"
-                    )}>
-                        {idValid ? "Autocomplete is WIP" : "IDs must be unique."}
-                    </FieldDescription>
+                    <FieldDescription>Autocomplete is WIP</FieldDescription>
                 </Field>
 
                 <div className="flex flex-row gap-8">
