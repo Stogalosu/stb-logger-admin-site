@@ -36,6 +36,9 @@ export default function NewLineForm({ lines }: { lines: Line[] }) {
     const [inboundValid, setInboundValid] = useState(true);
     const [infoText, setInfoText] = useState("");
     const [infoColor, setInfoColor] = useState("");
+    const [nameValue, setNameValue] = useState("");
+    const [idValue, setIdValue] = useState("");
+    const [createLine, setCreateLine] = useState(true);
 
     const newLineContext = useNewLineContext();
 
@@ -88,7 +91,7 @@ export default function NewLineForm({ lines }: { lines: Line[] }) {
 
         const outboundValue = outboundRef.current?.files?.[0];
         const isValidOutbound = !!outboundValue && isFileValid(outboundValue);
-        setInboundValid(isValidOutbound);
+        setOutboundValid(isValidOutbound);
 
         const inboundValue = inboundRef.current?.files?.[0];
         const isValidInbound = !!inboundValue && isFileValid(inboundValue);
@@ -132,7 +135,7 @@ export default function NewLineForm({ lines }: { lines: Line[] }) {
     };
 
     useEffect(() => {
-        setTimeout( () => {
+        const timer = setTimeout( () => {
             const id = idRef.current?.value ?? '';
             const name = nameRef.current?.value ?? '';
 
@@ -141,29 +144,34 @@ export default function NewLineForm({ lines }: { lines: Line[] }) {
                 setInfoColor('');
                 return;
             } else {
-                let line: Line = lines.find((l) => l.id == Number(id));
-                if (line == null) {
-                    setInfoText('No line already exists with this ID. A new one will be created.');
-                    setInfoColor('green');
-                    return;
-                } else if (line.name != name) {
+                const lineById: Line = lines.find((l) => l.id == Number(id));
+                const lineByName: Line = lines.find((l) => l.name == name);
+                if (lineById == null) {
+                    if(lineByName == null) {
+                        setInfoText('No line already exists with this ID. A new one will be created.');
+                        setInfoColor('green');
+                        setCreateLine(true);
+                        return;
+                    } else {
+                        setInfoText('ID doesn\'t match existing line!');
+                        setInfoColor('red');
+                        return;
+                    }
+                } else if (lineById.name != name) {
                     setInfoText('Name doesn\'t match existing line!');
                     setInfoColor('red');
                     return;
-                }
-                line = lines.find((l) => l.name == name);
-                if (line != null) {
+                } else {
                     setInfoText('A line with this ID already exists. A new route variant for it will be created.');
                     setInfoColor('green');
-                    return;
-                } else {
-                    setInfoText('ID doesn\'t match existing line!');
-                    setInfoColor('red');
+                    setCreateLine(false);
                     return;
                 }
             }
-        }, 2000);
-    }, [idRef, nameRef]);
+        }, 1000);
+
+        return () => clearTimeout(timer);
+    }, [idValue, nameValue]);
 
     return (
         <form onSubmit={onSubmit} className="w-full max-w-sm">
@@ -177,6 +185,7 @@ export default function NewLineForm({ lines }: { lines: Line[] }) {
                             type="text"
                             placeholder="311"
                             ref={nameRef}
+                            onChange={(e) => setNameValue(e.target.value)}
                             required
                             aria-invalid={!nameValid ? "true" : "false"}
                         />
@@ -210,6 +219,7 @@ export default function NewLineForm({ lines }: { lines: Line[] }) {
                             type="number"
                             placeholder="136"
                             ref={idRef}
+                            onChange={(e) => setIdValue(e.target.value)}
                             required
                             aria-invalid={!idValid ? "true" : "false"}
                         />
@@ -286,7 +296,7 @@ export default function NewLineForm({ lines }: { lines: Line[] }) {
                             {infoColor == 'red' && <CircleX className="text-red-600" size={18}/>}
                             <span className={`${textColors[infoColor] ?? ''} text-sm`}>{infoText}</span>
                         </div>
-                        <Button type="submit" variant="default" >
+                        <Button type="submit" variant="default" disabled={infoColor == 'red'}>
                             Next
                         </Button>
                     </div>
