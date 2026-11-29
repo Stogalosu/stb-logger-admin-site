@@ -28,14 +28,10 @@ export async function getLines() {
 }
 
 export async function addLine(line: Line) {
-    const collectionRef = collection(db, "lines");
-    await addDoc(collectionRef, line);
-
     await db.orm.public.Line.create({
         id: line.id,
         name: line.name,
-        type: line.type,
-        variants: []
+        type: line.type
     });
 
     await db.orm.public.Metadata.upsert({

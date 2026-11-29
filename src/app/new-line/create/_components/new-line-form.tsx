@@ -38,7 +38,6 @@ export default function NewLineForm({ lines }: { lines: Line[] }) {
     const [infoColor, setInfoColor] = useState("");
     const [nameValue, setNameValue] = useState("");
     const [idValue, setIdValue] = useState("");
-    const [createLine, setCreateLine] = useState(true);
 
     const newLineContext = useNewLineContext();
 
@@ -150,7 +149,6 @@ export default function NewLineForm({ lines }: { lines: Line[] }) {
                     if(lineByName == null) {
                         setInfoText('No line already exists with this ID. A new one will be created.');
                         setInfoColor('green');
-                        setCreateLine(true);
                         return;
                     } else {
                         setInfoText('ID doesn\'t match existing line!');
@@ -164,7 +162,6 @@ export default function NewLineForm({ lines }: { lines: Line[] }) {
                 } else {
                     setInfoText('A line with this ID already exists. A new route variant for it will be created.');
                     setInfoColor('green');
-                    setCreateLine(false);
                     return;
                 }
             }
@@ -193,7 +190,7 @@ export default function NewLineForm({ lines }: { lines: Line[] }) {
 
                     <Field>
                         <FieldLabel htmlFor="type">Type</FieldLabel>
-                        <Select items={types} id="type" name="type">
+                        <Select items={types} id="type" name="type" required>
                             <SelectTrigger>
                                 <SelectValue placeholder="Bus" />
                             </SelectTrigger>

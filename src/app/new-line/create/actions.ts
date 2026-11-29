@@ -3,6 +3,7 @@
 import { parseGPXWithCustomParser, GeoJSON } from "@we-gold/gpxjs";
 import { DOMParser } from "xmldom-qsa";
 import { Geometry } from "@prisma/orm-extension-postgis/geojson";
+import { addLine, getLines } from "@/actions/lines";
 
 async function processGpx(outboundFile: File, inboundFile: File): Promise<{ data: { outbound: RouteVariant, inbound: RouteVariant } | null, error: any }> {
     const outboundGpx = await outboundFile.text();
@@ -85,6 +86,29 @@ export async function processFormData(formData: FormData): Promise<{ data: { out
 
     const { data: variants, error: error } = await processGpx(outbound, inbound);
     if(error) return { data: null, error: error };
+
+    const lines = await getLines();
+    let createLine = false;
+
+    if (name == '') return { data: null, error: 'Cannot create line with no name!' };
+    else {
+        const lineById: Line = lines.find((l) => l.id == id);
+        const lineByName: Line = lines.find((l) => l.name == name);
+        if (lineById == null) {
+            if(lineByName == null) createLine = true;
+            else return { data: null, error: 'ID doesn\'t match existing line!' };
+        } else if (lineById.name != name)
+            return { data: null, error: 'Name doesn\'t match existing line!' };
+    }
+
+    if(createLine) {
+        const line = {
+            id: id,
+            name: name,
+            type: type
+        };
+        await addLine(line);
+    }
 
     return { data: variants, error: null };
 }
