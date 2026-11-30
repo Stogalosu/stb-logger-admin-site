@@ -147,6 +147,7 @@ export interface SortableRootProps<T> extends Omit<
 }
 
 function Sortable<T>({
+  id,
   value,
   onValueChange,
   getItemValue,
@@ -163,6 +164,8 @@ function Sortable<T>({
   children,
   ...props
 }: SortableRootProps<T>) {
+  const generatedId = React.useId()
+  const contextId = id ?? generatedId
   const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null)
   const mounted = useSyncExternalStore(
     subscribeToNothing,
@@ -275,6 +278,7 @@ function Sortable<T>({
   return (
     <SortableInternalContext.Provider value={contextValue}>
       <DndContext
+        id={contextId}
         sensors={sensors}
         modifiers={modifiers}
         accessibility={accessibility}
