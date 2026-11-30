@@ -40,6 +40,7 @@ declare global {
     }
 
     interface NewLineData {
+        line: Line | null;
         outbound: RouteVariant | null;
         inbound: RouteVariant | null;
         routeStops: RouteStop[] | null;

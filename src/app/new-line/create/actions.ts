@@ -62,7 +62,7 @@ async function processGpx(outboundFile: File, inboundFile: File): Promise<{ data
     return { data: { outbound: outboundVariant, inbound: inboundVariant }, error: null };
 }
 
-export async function processFormData(formData: FormData): Promise<{ data: { outbound: RouteVariant, inbound: RouteVariant } | null, error: any }> {
+export async function processFormData(formData: FormData): Promise<{ data: { line: Line, outbound: RouteVariant, inbound: RouteVariant } | null, error: any }> {
     const name = String(formData.get('name'));
     const id = Number(formData.get('id'));
     const type = formData.get('type') as LineType;
@@ -89,6 +89,7 @@ export async function processFormData(formData: FormData): Promise<{ data: { out
 
     const lines = await getLines();
     let createLine = false;
+    let line: Line | null = null;
 
     if (name == '') return { data: null, error: 'Cannot create line with no name!' };
     else {
@@ -97,12 +98,15 @@ export async function processFormData(formData: FormData): Promise<{ data: { out
         if (lineById == null) {
             if(lineByName == null) createLine = true;
             else return { data: null, error: 'ID doesn\'t match existing line!' };
-        } else if (lineById.name != name)
-            return { data: null, error: 'Name doesn\'t match existing line!' };
+        } else {
+            if (lineById.name != name)
+                return { data: null, error: 'Name doesn\'t match existing line!' };
+            else line = lineById;
+        }
     }
 
     if(createLine) {
-        const line = {
+        line = {
             id: id,
             name: name,
             type: type
@@ -110,5 +114,5 @@ export async function processFormData(formData: FormData): Promise<{ data: { out
         await addLine(line);
     }
 
-    return { data: variants, error: null };
+    return { data: { line: line!!, inbound: variants!!.inbound, outbound: variants!!.inbound }, error: null };
 }

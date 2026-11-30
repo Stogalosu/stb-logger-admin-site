@@ -96,6 +96,7 @@ export default function NewLineForm({ lines }: { lines: Line[] }) {
                         return;
                     }
                     newLineContext.setData({
+                        line: result.data!!.line!!,
                         outbound: result.data!!.outbound!!,
                         inbound: result.data!!.inbound!!
                     });

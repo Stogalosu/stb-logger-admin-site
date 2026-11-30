@@ -2,7 +2,7 @@
 
 import { useNewLineContext } from "../../_context/new-line-context";
 import EditPathCard from "@/components/edit-path-card";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Trash, GripVerticalIcon } from "lucide-react";
 import {
@@ -44,7 +44,7 @@ export default function StopList() {
 
     return (
         <div className="flex flex-col h-full w-[50%] overflow-y-auto px-12 py-8 gap-4">
-            <p className="text-2xl font-bold pb-8 self-center">Edit paths</p>
+            <p className="text-2xl font-bold pb-8 self-center">Add stops</p>
             {routeStops.length == 0 ?
                 "No stops yet..." :
                     <Sortable
@@ -54,6 +54,11 @@ export default function StopList() {
                         getItemValue={(stop) => stop.variantId}
                     >
                         <Card>
+                            <CardHeader>
+                                <b className="text-lg pb-2">Line {context.data.line?.name ?? 'not found'}</b>
+                                <Separator/>
+                            </CardHeader>
+
                             {routeStops.map((stop, i) => (
                                 <CardContent key={i}>
                                     <SortableItem key={stop.variantId} value={stop.variantId}>
@@ -77,6 +82,7 @@ export default function StopList() {
                                     { i != -1 && <Separator/> }
                                 </CardContent>
                             ))}
+
                             <CardFooter className="flex justify-end text-sm">
                                 <b>Number of stops: {routeStops.length}</b>
                             </CardFooter>
