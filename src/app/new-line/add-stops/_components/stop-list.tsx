@@ -13,11 +13,13 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 export default function StopList({ outbound }: { outbound: boolean }) {
+    const router = useRouter();
     const context: NewLineContextType = useNewLineContext();
-    const [varName, setVarName] = useState("");
-    const [editVarName, setEditVarName] = useState(true);
+    const [varName, setVarName] = useState(context.data.varName ?? '');
+    const [editVarName, setEditVarName] = useState(varName == '' ? true : false);
     const [routeStops, setRouteStops] = useState(context.data.routeStops ?? [
         {
             variantId: 0,
@@ -79,7 +81,17 @@ export default function StopList({ outbound }: { outbound: boolean }) {
                                             variant="outline"
                                             size="icon"
                                             onClick={() => {
-                                                if(varName == '') setVarName("New Variant");
+                                                if(varName == '') {
+                                                    setVarName('New Variant');
+                                                    context.setData((prev) => ({
+                                                        ...prev,
+                                                        varName: 'New Variant'
+                                                    }));
+                                                } else
+                                                    context.setData((prev) => ({
+                                                        ...prev,
+                                                        varName: varName
+                                                    }));
                                                 setEditVarName(false);
                                             }}
                                         >
@@ -131,6 +143,23 @@ export default function StopList({ outbound }: { outbound: boolean }) {
                             </CardFooter>
                         </Card>
                     </Sortable>
+            }
+            <div className="p-3"/>
+            {outbound ?
+                <Button
+                    disabled={editVarName}
+                    className="self-center"
+                    onClick={() => router.push('/new-line/add-stops?out=false')}
+                >
+                    <b className="p-1">Next</b>
+                </Button> :
+
+                <Button
+                    disabled={editVarName}
+                    className="self-center"
+                >
+                    <b className="p-1">Finish</b>
+                </Button>
             }
         </div>
     );

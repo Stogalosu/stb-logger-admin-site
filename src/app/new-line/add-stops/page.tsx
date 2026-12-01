@@ -7,7 +7,7 @@ export default async function AddStops({ searchParams }: { searchParams: Promise
 
     return (
         <div className="flex flex-row h-full w-full relative">
-            <StopList outbound={outbound}/>
+            <StopList key={outbound} outbound={outbound}/>
             <div className="flex flex-col h-full w-full items-center justify-center">
                 <AddStopsMap/>
             </div>
