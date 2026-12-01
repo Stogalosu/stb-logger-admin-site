@@ -50,8 +50,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <NavigationMenuItem>
                   <NavigationMenuLink className={navigationMenuTriggerStyle()} render={<Link href="/">Dashboard</Link>} />
                 </NavigationMenuItem>
+                {/*<NavigationMenuItem>*/}
+                {/*  <NavigationMenuLink className={navigationMenuTriggerStyle()} render={<Link href="/edit">Edit</Link>} />*/}
+                {/*</NavigationMenuItem>*/}
                 <NavigationMenuItem>
-                  <NavigationMenuLink className={navigationMenuTriggerStyle()} render={<Link href="/edit">Edit</Link>} />
+                  <NavigationMenuLink className={navigationMenuTriggerStyle()} render={<Link href="/manage-stops">Manage stops</Link>} />
                 </NavigationMenuItem>
               </NavigationMenuList>
             </NavigationMenu>
