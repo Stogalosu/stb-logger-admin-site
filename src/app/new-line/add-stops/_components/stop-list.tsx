@@ -13,7 +13,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { useState } from "react";
 
-export default function StopList() {
+export default function StopList({ outbound }: { outbound: boolean }) {
     const context: NewLineContextType = useNewLineContext();
     const [routeStops, setRouteStops] = useState(context.data.routeStops ?? [
         {
@@ -55,7 +55,7 @@ export default function StopList() {
                     >
                         <Card>
                             <CardHeader>
-                                <b className="text-lg pb-2">Line {context.data.line?.name ?? 'not found'}</b>
+                                <b className="text-lg pb-2">Line {context.data.line?.name ?? 'not found'} {outbound ? "Outbound" : "Inbound"}</b>
                                 <Separator/>
                             </CardHeader>
 

@@ -100,7 +100,7 @@ export default function NewLineForm({ lines }: { lines: Line[] }) {
                         outbound: result.data!!.outbound!!,
                         inbound: result.data!!.inbound!!
                     });
-                    router.push('/new-line/add-stops');
+                    router.push('/new-line/add-stops?out=true');
                     resolve(true);
                 } catch (error) {
                     reject(error);

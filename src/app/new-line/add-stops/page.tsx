@@ -1,10 +1,13 @@
 import StopList from "./_components/stop-list";
 import AddStopsMap from "./_components/add-stops-map";
 
-export default function AddStops() {
+export default async function AddStops({ searchParams }: { searchParams: Promise<{ out?: string }> }) {
+    const { out } = await searchParams;
+    const outbound = out != "false";
+
     return (
         <div className="flex flex-row h-full w-full relative">
-            <StopList/>
+            <StopList outbound={outbound}/>
             <div className="flex flex-col h-full w-full items-center justify-center">
                 <AddStopsMap/>
             </div>
