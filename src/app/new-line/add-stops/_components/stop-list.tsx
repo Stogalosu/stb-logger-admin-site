@@ -4,17 +4,20 @@ import { useNewLineContext } from "../../_context/new-line-context";
 import EditPathCard from "@/components/edit-path-card";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Trash, GripVerticalIcon } from "lucide-react";
+import { Trash, GripVerticalIcon, Check, Pencil } from "lucide-react";
 import {
     Sortable,
     SortableItem,
     SortableItemHandle
 } from "@/components/reui/sortable";
 import { Separator } from "@/components/ui/separator";
+import { Input } from "@/components/ui/input";
 import { useState } from "react";
 
 export default function StopList({ outbound }: { outbound: boolean }) {
     const context: NewLineContextType = useNewLineContext();
+    const [varName, setVarName] = useState("");
+    const [editVarName, setEditVarName] = useState(true);
     const [routeStops, setRouteStops] = useState(context.data.routeStops ?? [
         {
             variantId: 0,
@@ -55,7 +58,47 @@ export default function StopList({ outbound }: { outbound: boolean }) {
                     >
                         <Card>
                             <CardHeader>
-                                <b className="text-lg pb-2">Line {context.data.line?.name ?? 'not found'} {outbound ? "Outbound" : "Inbound"}</b>
+                                <div className="flex flex-row items-center justify-between">
+                                    <div className="flex flex-row items-center gap-2 text-lg">
+                                        <b>Variant:</b>
+                                        {editVarName ?
+                                            <Input
+                                                id="variant-name"
+                                                type="text"
+                                                value={varName}
+                                                placeholder="New Variant"
+                                                onChange={(e) => setVarName(e.target.value)}
+                                                className="w-[60%]"
+                                            /> :
+
+                                            <span>{varName}</span>
+                                        }
+                                    </div>
+                                    {editVarName ?
+                                        <Button
+                                            variant="outline"
+                                            size="icon"
+                                            onClick={() => {
+                                                if(varName == '') setVarName("New Variant");
+                                                setEditVarName(false);
+                                            }}
+                                        >
+                                            <Check/>
+                                        </Button> :
+
+                                        <Button
+                                            variant="outline"
+                                            size="icon"
+                                            onClick={() => setEditVarName(true)}
+                                        >
+                                            <Pencil/>
+                                        </Button>
+                                    }
+                                </div>
+                                <div className="flex flex-row gap-10 items-center text-md py-2">
+                                    <span><b>Line:</b> {context.data.line?.name ?? 'not found'}</span>
+                                    <span><b>Direction:</b> {outbound ? "Outbound" : "Inbound"}</span>
+                                </div>
                                 <Separator/>
                             </CardHeader>
 
