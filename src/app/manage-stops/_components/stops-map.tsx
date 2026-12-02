@@ -18,7 +18,7 @@ export default function StopsMap() {
     const mapContainerRef = useRef<HTMLDivElement | null>(null);
 
     return (
-        <Card className="h-[60%] w-[60%] rounded-4xl">
+        <Card className="h-[60%] w-[80%] rounded-4xl">
             <CardContent className="h-full">
                 <div
                     id="map-container"
