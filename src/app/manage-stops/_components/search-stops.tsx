@@ -47,7 +47,7 @@ export default function SearchStops({ stops }: { stops: Stop[] }) {
     }, [indexedStops, deferredSearch, searchType]);
 
     return (
-        <div className="flex flex-col w-[40%] gap-4 px-30 py-10">
+        <div className="flex flex-col w-[40%] gap-4 px-20 py-10">
             <div className="flex flex-col shrink-0 gap-4">
                 <b className="text-3xl pb-4">Manage stops</b>
                 <Input
@@ -80,7 +80,6 @@ export default function SearchStops({ stops }: { stops: Stop[] }) {
                     <TableRow>
                         <TableHead className="w-[100px]">ID</TableHead>
                         <TableHead>Name</TableHead>
-                        <TableHead>Description</TableHead>
                         <TableHead>Underground</TableHead>
                     </TableRow>
                 </TableHeader>
@@ -89,7 +88,6 @@ export default function SearchStops({ stops }: { stops: Stop[] }) {
                         <TableRow key={stop.id}>
                             <TableCell className="font-medium">{stop.id}</TableCell>
                             <TableCell>{stop.name}</TableCell>
-                            <TableCell>{stop.description ?? '-'}</TableCell>
                             <TableCell>{stop.underground ? 'Yes' : 'No'}</TableCell>
                         </TableRow>
                     ))}
