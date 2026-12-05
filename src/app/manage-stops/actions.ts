@@ -26,7 +26,7 @@ export async function replaceStops(formData: FormData): Promise<{ error: any }> 
         id: inputStop.id,
         name: inputStop.name,
         description: inputStop.description != '' ? inputStop.description : null,
-        location: point(inputStop.latitude, inputStop.longitude, 4326),
+        location: point(inputStop.longitude, inputStop.latitude, 4326),
         underground: inputStop.underground ? true : false
     }));
 

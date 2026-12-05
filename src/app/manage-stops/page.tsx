@@ -10,7 +10,7 @@ export default async function ManageStops() {
         <div className="flex flex-row h-full w-full relative">
             <SearchStops stops={stops}/>
             <div className="flex flex-col h-full w-[60%] items-center gap-4 py-6">
-                <StopsMap/>
+                <StopsMap stops={stops}/>
                 <UpdateStops/>
             </div>
         </div>

@@ -3,18 +3,65 @@
 import { Card, CardContent } from "@/components/ui/card";
 import MapProvider from "@/lib/mapbox/provider";
 import { useMap } from "@/context/map-context";
-import { useRef } from "react";
+import { useRef, useEffect } from "react";
+import type mapboxgl from "mapbox-gl";
 
-function StopLayer() {
+const SOURCE_ID = 'stb-stops';
+
+function StopLayer({ stops }: { stops: Stop[] }) {
     const mapContext = useMap();
     const map = mapContext.map;
 
-    map.on("load", () => {
-        // add stops
-    });
+    useEffect(() => {
+        if (!map) return;
+
+        map.addSource(SOURCE_ID, {
+            type: "geojson",
+            data: { type: "FeatureCollection", features: [] },
+        });
+
+        map.addLayer({
+            id: SOURCE_ID,
+            type: "circle",
+            source: SOURCE_ID,
+            paint: {
+                "circle-radius": 3,
+                "circle-color": "#2563eb",
+                "circle-stroke-width": 1,
+                "circle-stroke-color": "#fff"
+            },
+        });
+ 
+        return () => {
+            if (!map.getStyle()) return; // map already removed
+            if (map.getLayer(SOURCE_ID)) map.removeLayer(SOURCE_ID);
+            if (map.getSource(SOURCE_ID)) map.removeSource(SOURCE_ID);
+        };
+    }, [map]);
+
+    useEffect(() => {
+        if (!map) return;
+        const source = map.getSource(SOURCE_ID) as mapboxgl.GeoJSONSource | undefined;
+        source?.setData({
+            type: "FeatureCollection",
+            features: stops.map((stop) => ({
+                type: "Feature",
+                id: stop.id,
+                geometry: stop.location,
+                properties: {
+                    id: stop.id,
+                    name: stop.name,
+                    description: stop.description,
+                    underground: stop.underground,
+                },
+            })),
+        });
+    }, [map, stops]);
+
+    return null;
 }
 
-export default function StopsMap() {
+export default function StopsMap({ stops }: { stops: Stop[] }) {
     const mapContainerRef = useRef<HTMLDivElement | null>(null);
 
     return (
@@ -32,7 +79,9 @@ export default function StopsMap() {
                         latitude: 44.435511,
                         zoom: 10,
                     }}
-                />
+                >
+                    <StopLayer stops={stops}/>
+                </MapProvider>
             </CardContent>
         </Card>
     );
