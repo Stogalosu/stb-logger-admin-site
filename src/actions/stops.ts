@@ -33,6 +33,21 @@ export async function getStop(id: number) {
     return stops.find(s => s.id == id);
 }
 
+export async function replaceAllStops(stops: Stop[]) {
+    // Delete all stops
+    await db.orm.public.Stop.where({}).deleteAll();
+
+    // Insert new ones
+    await db.orm.public.Stop.createAll(stops);
+
+    // Update metadata
+    await db.orm.public.Metadata.upsert({
+        create: { key: 'stops_last_updated', value: 'success' },
+        update: { value: 'success' },
+        conflictOn: { key: 'stops_last_updated' }
+    });
+}
+
 export async function findClosestStop(targetLat: number, targetLon: number, subway = false) {
     const stop = db.sql.public.stops;
     const closestStopQuery = db.raw.sql`

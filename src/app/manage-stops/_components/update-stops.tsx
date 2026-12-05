@@ -7,16 +7,20 @@ import {
     FieldLabel
 } from "@/components/ui/field";
 import { useRef, useState } from "react";
-import {Button} from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { replaceStops } from "../actions";
+import { toast } from "@/components/ui/toast";
+import { useRouter } from "next/navigation";
 
 export default function UpdateStops() {
+    const router = useRouter();
     const updateRef = useRef<HTMLInputElement>(null);
     const replaceRef = useRef<HTMLInputElement>(null);
     const [isUpdateValid, setUpdateValid] = useState(true);
     const [isReplaceValid, setReplaceValid] = useState(true);
 
     function validateFile(file: File) {
-        if(!file.name.endsWith(".csv"))
+        if(!file.name.endsWith(".json"))
             return false;
         if(file.size > 10*1024*1024) return false;
         return true;
@@ -26,8 +30,36 @@ export default function UpdateStops() {
 
     }
 
-    function onReplace() {
+    function onReplace(event: React.FormEvent<HTMLFormElement>) {
+        const replaceValue = replaceRef.current?.files?.[0];
+        const validReplace = !!replaceValue && validateFile(replaceValue);
+        setReplaceValid(validReplace);
 
+        const formData = new FormData(event.currentTarget);
+
+        if(validReplace) {
+            const onReplacePromise = new Promise(async (resolve, reject) => {
+                try {
+                    const result = await replaceStops(formData);
+                    if (result?.error) {
+                        reject(new Error(result.error));
+                        return;
+                    }
+                    resolve(true);
+                } catch (error) {
+                    reject(error);
+                }
+            });
+
+            toast.promise(
+                onReplacePromise,
+                {
+                    loading: "Processing and replacing stops…",
+                    success: "Done!",
+                    error: (e) => `Failed to process: ${e}`,
+                }
+            );
+        }
     }
 
     return (
