@@ -7,7 +7,7 @@ import { point } from '@prisma/orm-extension-postgis/geojson';
 const getStopsCache = (lastUpdatedTime: number) =>
     unstable_cache(
         async () => {
-            const stops = await db.orm.public.Stop.all() as Stop[];
+            return await db.orm.public.Stop.all() as Stop[];
         },
         ['stops-cache', String(lastUpdatedTime)],
         { tags: ['stops'] }
@@ -31,6 +31,21 @@ export async function getStops() {
 export async function getStop(id: number) {
     const stops = await getStops();
     return stops.find(s => s.id == id);
+}
+
+export async function replaceAllStops(stops: Stop[]) {
+    // Delete all stops
+    await db.orm.public.Stop.where({}).deleteAll();
+
+    // Insert new ones
+    await db.orm.public.Stop.createAll(stops);
+
+    // Update metadata
+    await db.orm.public.Metadata.upsert({
+        create: { key: 'stops_last_updated', value: 'success' },
+        update: { value: 'success' },
+        conflictOn: { key: 'stops_last_updated' }
+    });
 }
 
 export async function findClosestStop(targetLat: number, targetLon: number, subway = false) {
