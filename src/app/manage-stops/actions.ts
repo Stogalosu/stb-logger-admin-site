@@ -2,6 +2,7 @@
 
 import { point } from '@prisma/orm-extension-postgis/geojson';
 import { replaceAllStops } from "@/actions/stops";
+import { revalidatePath } from "next/cache";
 
 interface InputStop {
     id: number;
@@ -30,6 +31,7 @@ export async function replaceStops(formData: FormData): Promise<{ error: any }> 
     }));
 
     await replaceAllStops(stops);
+    revalidatePath('/manage-stops');
 
     return { error: null };
 }

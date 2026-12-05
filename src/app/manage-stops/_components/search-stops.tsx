@@ -44,7 +44,7 @@ export default function SearchStops({ stops }: { stops: Stop[] }) {
             return indexedStops.filter((stop) => stop._searchName.includes(trimmedSearch));
         else
             return indexedStops.filter((stop) => stop.id.toString().includes(trimmedSearch));
-    }, [deferredSearch, searchType]);
+    }, [indexedStops, deferredSearch, searchType]);
 
     return (
         <div className="flex flex-col w-[40%] gap-4 px-30 py-10">

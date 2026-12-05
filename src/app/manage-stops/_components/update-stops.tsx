@@ -31,6 +31,8 @@ export default function UpdateStops() {
     }
 
     function onReplace(event: React.FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+
         const replaceValue = replaceRef.current?.files?.[0];
         const validReplace = !!replaceValue && validateFile(replaceValue);
         setReplaceValid(validReplace);
@@ -45,6 +47,7 @@ export default function UpdateStops() {
                         reject(new Error(result.error));
                         return;
                     }
+                    router.refresh();
                     resolve(true);
                 } catch (error) {
                     reject(error);
