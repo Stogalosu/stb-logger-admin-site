@@ -4,6 +4,7 @@ import { parseGPXWithCustomParser, GeoJSON } from "@we-gold/gpxjs";
 import { DOMParser } from "xmldom-qsa";
 import { Geometry } from "@prisma/orm-extension-postgis/geojson";
 import { addLine, getLines } from "@/actions/lines";
+import { getNextVariantId } from "@/actions/route-variants";
 
 async function processGpx(outboundFile: File, inboundFile: File): Promise<{ data: { outbound: RouteVariant, inbound: RouteVariant } | null, error: any }> {
     const outboundGpx = await outboundFile.text();
@@ -31,13 +32,15 @@ async function processGpx(outboundFile: File, inboundFile: File): Promise<{ data
     if(inboundGeoJson.features[0].geometry.type != 'LineString')
         return { data: null, error: 'Inbound GPX has no LineString feature!' };
 
+    const nextId = await getNextVariantId();
+
     const outboundGeometry = {
         type: outboundGeoJson.features[0].geometry.type,
         coordinates: outboundGeoJson.features[0].geometry.coordinates,
         srid: 4326
     } as Geometry;
     const outboundVariant: RouteVariant = {
-        id: 0,
+        id: nextId,
         lineId: 0,
         direction: 'outbound',
         name: 'Main Outbound',
@@ -51,7 +54,7 @@ async function processGpx(outboundFile: File, inboundFile: File): Promise<{ data
         srid: 4326
     } as Geometry;
     const inboundVariant: RouteVariant = {
-        id: 0,
+        id: nextId + 1,
         lineId: 0,
         direction: 'inbound',
         name: 'Main Inbound',
@@ -105,14 +108,12 @@ export async function processFormData(formData: FormData): Promise<{ data: { lin
         }
     }
 
-    if(createLine) {
+    if(createLine)
         line = {
             id: id,
             name: name,
             type: type
         };
-        await addLine(line);
-    }
 
     return { data: { line: line!!, inbound: variants!!.inbound, outbound: variants!!.inbound }, error: null };
 }
