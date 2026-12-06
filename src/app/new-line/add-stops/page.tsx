@@ -11,7 +11,7 @@ export default async function AddStops({ searchParams }: { searchParams: Promise
         <div className="flex flex-row h-full w-full relative">
             <StopList key={outbound} outbound={outbound}/>
             <div className="flex flex-col h-full w-full items-center justify-center">
-                <AddStopsMap stops={stops}/>
+                <AddStopsMap stops={stops} outbound={outbound}/>
             </div>
         </div>
     );

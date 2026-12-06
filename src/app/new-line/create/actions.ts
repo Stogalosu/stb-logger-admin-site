@@ -115,5 +115,5 @@ export async function processFormData(formData: FormData): Promise<{ data: { lin
             type: type
         };
 
-    return { data: { line: line!!, inbound: variants!!.inbound, outbound: variants!!.inbound }, error: null };
+    return { data: { line: line!!, inbound: variants!!.inbound, outbound: variants!!.outbound }, error: null };
 }

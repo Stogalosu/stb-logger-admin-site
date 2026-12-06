@@ -8,7 +8,8 @@ import { useMap } from "@/context/map-context";
 
 const SOURCE_ID = 'stb-stops';
 
-function StopLayer({ stops }: { stops: Stop[] }) {
+function StopLayer({ stops, outbound }: { stops: Stop[], outbound: boolean }) {
+    const context: NewLineContextType = useNewLineContext();
     const mapContext = useMap();
     const map = mapContext.map;
 
@@ -53,13 +54,49 @@ function StopLayer({ stops }: { stops: Stop[] }) {
             }
         });
 
+        map.on('mouseenter', 'stb-stops-points', () => {
+            map.getCanvas().style.cursor = 'pointer';
+        });
+
+        map.on('mouseleave', 'stb-stops-points', () => {
+            map.getCanvas().style.cursor = '';
+        });
+
         return () => {
             if (!map.getStyle()) return; // map already removed
-            if (map.getLayer('stb-stops-points')) map.removeLayer(SOURCE_ID);
-            if (map.getLayer('stb-stops-names')) map.removeLayer(SOURCE_ID);
+            if (map.getLayer('stb-stops-names')) map.removeLayer('stb-stops-names');
+            if (map.getLayer('stb-stops-points')) map.removeLayer('stb-stops-points');
             if (map.getSource(SOURCE_ID)) map.removeSource(SOURCE_ID);
         };
     }, [map]);
+
+    useEffect(() => {
+        if(!map) return;
+
+        const onClick = (e: mapboxgl.MapMouseEvent & { features?: mapboxgl.MapboxGeoJSONFeature[] }) => {
+            const stopId: number = e.features[0].id;
+
+            context.setData((prev: NewLineData) => {
+                const idx = outbound ? 0 : 1;
+                const variantId = (outbound ? prev.outbound : prev.inbound)?.id;
+                const current = prev.routeStops ?? [[], []];
+
+                const nextList = [
+                    ...current[idx],
+                    { variantId, stopId, sequence: current[idx].length + 1, fraction: 0.0 },
+                ];
+
+                const routeStops = [...current];
+                routeStops[idx] = nextList;
+
+                return { ...prev, routeStops };
+            });
+        };
+
+        map.on('click', 'stb-stops-points', onClick);
+        return () =>
+            map.off('click', 'stb-stops-points', onClick);
+    }, [map, outbound]);
 
     useEffect(() => {
         if (!map) return;
@@ -84,7 +121,6 @@ function StopLayer({ stops }: { stops: Stop[] }) {
 }
 
 export default function AddStopsMap({ stops, outbound }: { stops: Stop[], outbound: boolean }) {
-    const context = useNewLineContext();
     const mapContainerRef = useRef<HTMLDivElement | null>(null);
 
     return (
@@ -103,7 +139,7 @@ export default function AddStopsMap({ stops, outbound }: { stops: Stop[], outbou
                         zoom: 10,
                     }}
                 >
-                    <StopLayer stops={stops}/>
+                    <StopLayer stops={stops} outbound={outbound}/>
                 </MapProvider>
             </CardContent>
         </Card>

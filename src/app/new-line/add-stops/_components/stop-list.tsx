@@ -20,103 +20,84 @@ export default function StopList({ outbound }: { outbound: boolean }) {
     const context: NewLineContextType = useNewLineContext();
     const [varName, setVarName] = useState(context.data.varName ?? '');
     const [editVarName, setEditVarName] = useState(varName == '' ? true : false);
-    const [routeStops, setRouteStops] = useState(context.data.routeStops ?? [
-        {
-            variantId: 0,
-            stopId: 0,
-            sequence: 0,
-            fraction: 0.0
-        },
-        {
-            variantId: 1,
-            stopId: 1,
-            sequence: 1,
-            fraction: 0.34
-        },
-        {
-            variantId: 2,
-            stopId: 1,
-            sequence: 1,
-            fraction: 0.34
-        },
-        {
-            variantId: 3,
-            stopId: 1,
-            sequence: 1,
-            fraction: 0.34
-        }
-    ]);
+    let routeStops = context.data.routeStops?.[outbound ? 0 : 1] ?? [];
+    function setRouteStops(value: RouteStop[]) {
+        context.setData((prev) => {
+            const next = [...(prev.routeStops ?? [[], []])];
+            next[outbound ? 0 : 1] = value;
+            return { ...prev, routeStops: next };
+        });
+    }
 
     return (
         <div className="flex flex-col h-full w-[50%] overflow-y-auto px-12 py-8 gap-4">
             <p className="text-2xl font-bold pb-8 self-center">Add stops</p>
-            {routeStops.length == 0 ?
-                "No stops yet..." :
-                    <Sortable
-                        id="stop-list"
-                        value={routeStops}
-                        onValueChange={setRouteStops}
-                        getItemValue={(stop) => stop.variantId}
-                    >
-                        <Card>
-                            <CardHeader>
-                                <div className="flex flex-row items-center justify-between">
-                                    <div className="flex flex-row items-center gap-2 text-lg">
-                                        <b>Variant:</b>
-                                        {editVarName ?
-                                            <Input
-                                                id="variant-name"
-                                                type="text"
-                                                value={varName}
-                                                placeholder="New Variant"
-                                                onChange={(e) => setVarName(e.target.value)}
-                                                className="w-[60%]"
-                                            /> :
-
-                                            <span>{varName}</span>
-                                        }
-                                    </div>
+                <Sortable
+                    id="stop-list"
+                    value={routeStops}
+                    onValueChange={setRouteStops}
+                    getItemValue={(stop) => stop.stopId}
+                >
+                    <Card>
+                        <CardHeader>
+                            <div className="flex flex-row items-center justify-between">
+                                <div className="flex flex-row items-center gap-2 text-lg">
+                                    <b>Variant:</b>
                                     {editVarName ?
-                                        <Button
-                                            variant="outline"
-                                            size="icon"
-                                            onClick={() => {
-                                                if(varName == '') {
-                                                    setVarName('New Variant');
-                                                    context.setData((prev) => ({
-                                                        ...prev,
-                                                        varName: 'New Variant'
-                                                    }));
-                                                } else
-                                                    context.setData((prev) => ({
-                                                        ...prev,
-                                                        varName: varName
-                                                    }));
-                                                setEditVarName(false);
-                                            }}
-                                        >
-                                            <Check/>
-                                        </Button> :
+                                        <Input
+                                            id="variant-name"
+                                            type="text"
+                                            value={varName}
+                                            placeholder="New Variant"
+                                            onChange={(e) => setVarName(e.target.value)}
+                                            className="w-[60%]"
+                                        /> :
 
-                                        <Button
-                                            variant="outline"
-                                            size="icon"
-                                            onClick={() => setEditVarName(true)}
-                                        >
-                                            <Pencil/>
-                                        </Button>
+                                        <span>{varName}</span>
                                     }
                                 </div>
-                                <div className="flex flex-row gap-10 items-center text-md py-2">
-                                    <span><b>Line:</b> {context.data.line?.name ?? 'not found'}</span>
-                                    <span><b>Direction:</b> {outbound ? "Outbound" : "Inbound"}</span>
-                                </div>
-                                <Separator/>
-                            </CardHeader>
+                                {editVarName ?
+                                    <Button
+                                        variant="outline"
+                                        size="icon"
+                                        onClick={() => {
+                                            if(varName == '') {
+                                                setVarName('New Variant');
+                                                context.setData((prev) => ({
+                                                    ...prev,
+                                                    varName: 'New Variant'
+                                                }));
+                                            } else
+                                                context.setData((prev) => ({
+                                                    ...prev,
+                                                    varName: varName
+                                                }));
+                                            setEditVarName(false);
+                                        }}
+                                    >
+                                        <Check/>
+                                    </Button> :
 
-                            {routeStops.map((stop, i) => (
-                                <CardContent key={i}>
-                                    <SortableItem key={stop.variantId} value={stop.variantId}>
+                                    <Button
+                                        variant="outline"
+                                        size="icon"
+                                        onClick={() => setEditVarName(true)}
+                                    >
+                                        <Pencil/>
+                                    </Button>
+                                }
+                            </div>
+                            <div className="flex flex-row gap-10 items-center text-md py-2">
+                                <span><b>Line:</b> {context.data.line?.name ?? 'not found'}</span>
+                                <span><b>Direction:</b> {outbound ? "Outbound" : "Inbound"}</span>
+                            </div>
+                            <Separator/>
+                        </CardHeader>
+
+                        {routeStops != 0 ?
+                            routeStops.map((stop, i) => (
+                                <CardContent key={stop.stopId}>
+                                    <SortableItem value={stop.stopId}>
                                         <div className="flex flex-row w-full gap-4 justify-between items-center pb-5">
                                             <div>
                                                 <b>{i+1}.</b> Stop ID: {stop.stopId}
@@ -136,20 +117,29 @@ export default function StopList({ outbound }: { outbound: boolean }) {
                                     </SortableItem>
                                     { i != -1 && <Separator/> }
                                 </CardContent>
-                            ))}
+                            )) :
 
-                            <CardFooter className="flex justify-end text-sm">
-                                <b>Number of stops: {routeStops.length}</b>
-                            </CardFooter>
-                        </Card>
-                    </Sortable>
-            }
+                            <CardContent>No stops yet...</CardContent>
+                        }
+
+                        <CardFooter className="flex justify-end text-sm">
+                            <b>Number of stops: {routeStops.length}</b>
+                        </CardFooter>
+                    </Card>
+                </Sortable>
             <div className="p-3"/>
             {outbound ?
                 <Button
                     disabled={editVarName}
                     className="self-center"
-                    onClick={() => router.push('/new-line/add-stops?out=false')}
+                    onClick={() => {
+                        const stops = routeStops.map((stop, i) => ({
+                            ...stop,
+                            sequence: i+1
+                        }));
+                        setRouteStops(stops);
+                        router.push('/new-line/add-stops?out=false');
+                    }}
                 >
                     <b className="p-1">Next</b>
                 </Button> :

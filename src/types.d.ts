@@ -44,7 +44,7 @@ declare global {
         varName: string | null;
         outbound: RouteVariant | null;
         inbound: RouteVariant | null;
-        routeStops: RouteStop[] | null;
+        routeStops: [RouteStop[], RouteStop[]] | null;
     }
 
     interface NewLineContextType {
