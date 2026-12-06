@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import MapProvider from "@/lib/mapbox/provider";
 import { useRef, useEffect } from "react";
 import { useMap } from "@/context/map-context";
+import { toast } from "@/components/ui/toast";
 
 const SOURCE_ID = 'stb-stops';
 
@@ -80,6 +81,15 @@ function StopLayer({ stops, outbound }: { stops: Stop[], outbound: boolean }) {
                 const idx = outbound ? 0 : 1;
                 const variantId = (outbound ? prev.outbound : prev.inbound)?.id;
                 const current = prev.routeStops ?? [[], []];
+
+                const check = current[idx].find((stop) => stop.stopId == stopId);
+                if(check) {
+                    toast.add({
+                        type: "warning",
+                        title: "Stop already exists on this variant!"
+                    })
+                    return prev;
+                }
 
                 const nextList = [
                     ...current[idx],
