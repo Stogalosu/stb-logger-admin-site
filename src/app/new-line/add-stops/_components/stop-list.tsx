@@ -15,18 +15,22 @@ import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-export default function StopList({ outbound }: { outbound: boolean }) {
+export default function StopList({ outbound, stops }: { outbound: boolean, stops: Stop[] }) {
     const router = useRouter();
     const context: NewLineContextType = useNewLineContext();
     const [varName, setVarName] = useState(context.data.varName ?? '');
     const [editVarName, setEditVarName] = useState(varName == '' ? true : false);
-    let routeStops = context.data.routeStops?.[outbound ? 0 : 1] ?? [];
+    const routeStops = context.data.routeStops?.[outbound ? 0 : 1] ?? [];
     function setRouteStops(value: RouteStop[]) {
         context.setData((prev) => {
             const next = [...(prev.routeStops ?? [[], []])];
             next[outbound ? 0 : 1] = value;
             return { ...prev, routeStops: next };
         });
+    }
+    function getStopName(stopId: number) {
+        const stop = stops.find((s) => s.id == stopId) ?? stops[0];
+        return stop.name;
     }
 
     return (
@@ -100,7 +104,7 @@ export default function StopList({ outbound }: { outbound: boolean }) {
                                     <SortableItem value={stop.stopId}>
                                         <div className="flex flex-row w-full gap-4 justify-between items-center pb-5">
                                             <div>
-                                                <b>{i+1}.</b> Stop ID: {stop.stopId}
+                                                <b>{i+1}.</b> {getStopName(stop.stopId)} - {stop.stopId}
                                             </div>
                                             <div className="flex flex-row items-center gap-2">
                                                 <SortableItemHandle className="text-muted-foreground hover:text-foreground">
