@@ -9,6 +9,14 @@ import { toast } from "@/components/ui/toast";
 
 const SOURCE_ID = 'stb-stops';
 
+const lineColors: Record<LineType, string> = {
+    'tram': '#da0b35',
+    'trolleybus': 'green',
+    'bus': 'blue',
+    'night-bus': 'dark-blue',
+    'subway': 'black'
+}
+
 function StopLayer({ stops, outbound }: { stops: Stop[], outbound: boolean }) {
     const context: NewLineContextType = useNewLineContext();
     const mapContext = useMap();
@@ -73,6 +81,45 @@ function StopLayer({ stops, outbound }: { stops: Stop[], outbound: boolean }) {
 
     useEffect(() => {
         if(!map) return;
+        const variant = outbound ? context.data.outbound : context.data.inbound;
+        const variantSource = `${outbound ? "outbound" : "inbound"}-path`;
+
+        if(variant) {
+            map.addSource(variantSource, {
+                type: "geojson",
+                data: {
+                    type: "FeatureCollection",
+                    features: [
+                        {
+                            type: "Feature",
+                            id: variant.id,
+                            geometry: variant.path,
+                            properties: {
+                                id: variant.id,
+                                lineId: variant.lineId,
+                                direction: variant.direction,
+                                name: variant.name,
+                                scheduleType: variant.scheduleType
+                            }
+                        }
+                    ]
+                }
+            });
+
+            map.addLayer({
+                id: variantSource,
+                type: "line",
+                source: variantSource,
+                layout: {
+                    'line-cap': 'round'
+                },
+                paint: {
+                    'line-color': lineColors[context.data.line?.type] ?? 'black',
+                    'line-opacity': 1,
+                    'line-width': 2
+                }
+            });
+        }
 
         const onClick = (e: mapboxgl.MapMouseEvent & { features?: mapboxgl.MapboxGeoJSONFeature[] }) => {
             const stopId: number = e.features[0].id;
