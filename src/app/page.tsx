@@ -1,6 +1,6 @@
 import Image from "next/image";
 import LineCard from "@/components/line-card";
-import LineMap from "@/components/line-map";
+import LinePreview from "@/components/line-preview";
 import NewLineButton from "@/components/new-line-button";
 import ParamsToaster from "@/components/params-toaster";
 import { getLines } from "@/actions/lines";
@@ -26,7 +26,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
                     </div>
                     <NewLineButton/>
                 </div>
-                <LineMap line={line} stops={stops}/>
+                <LinePreview line={line} stops={stops}/>
             </div>
         );
     }
