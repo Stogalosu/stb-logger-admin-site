@@ -12,8 +12,10 @@ import {
 } from "@/components/reui/sortable";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
+import { toast } from "@/components/ui/toast";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { createRouteVariant } from "@/actions/route-variants";
 
 export default function StopList({ outbound, stops }: { outbound: boolean, stops: Stop[] }) {
     const router = useRouter();
@@ -31,6 +33,44 @@ export default function StopList({ outbound, stops }: { outbound: boolean, stops
     function getStopName(stopId: number) {
         const stop = stops.find((s) => s.id == stopId) ?? stops[0];
         return stop.name;
+    }
+
+    useEffect(() => {
+        if(context.data.line == null) router.replace('/new-line/create');
+    });
+
+    function onFinish() {
+        const onFinishPromise = new Promise(async (resolve, reject) => {
+            try {
+                const variants = [
+                    {
+                        ...context.data.outbound!!,
+                        name: `${context.data.varName} Outbound`
+                    },
+                    {
+                        ...context.data.inbound!!,
+                        name: `${context.data.varName} Inbound`
+                    }
+                ];
+                variants.forEach(async (variant, i) => {
+                    await createRouteVariant(variant, context.data.routeStops!![i], context.data.line!!);
+                });
+                context.clearCache();
+                router.push('/');
+                resolve();
+            } catch (e) {
+                reject(e);
+            }
+        });
+
+        toast.promise(
+            onFinishPromise,
+            {
+                loading: "Creating route variants…",
+                success: "Done!",
+                error: (e) => `Failed to create: ${e}`,
+            }
+        );
     }
 
     return (
@@ -151,6 +191,7 @@ export default function StopList({ outbound, stops }: { outbound: boolean, stops
                 <Button
                     disabled={editVarName}
                     className="self-center"
+                    onClick={onFinish}
                 >
                     <b className="p-1">Finish</b>
                 </Button>
