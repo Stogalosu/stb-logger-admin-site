@@ -5,14 +5,16 @@ import NewLineButton from "@/components/new-line-button";
 import ParamsToaster from "@/components/params-toaster";
 import { getLines } from "@/actions/lines";
 import { getStops } from "@/actions/stops";
+import { getLineData } from "@/actions/route-variants";
+import { redirect } from "next/navigation";
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ lineId?: string, s?: string, err?: string }> }) {
     const { lineId, s, err } = await searchParams;
     const lines = await getLines();
-    const stops = await getStops();
 
     if(lineId != null) {
         const line = lines.find((elem) => elem.id == Number(lineId));
+        const lineData = line ? (await getLineData(line!!)) : undefined;
 
         return (
             <div className="flex flex-row h-full w-full justify-start">
@@ -26,7 +28,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
                     </div>
                     <NewLineButton/>
                 </div>
-                <LinePreview line={line} stops={stops}/>
+                <LinePreview lineData={lineData}/>
             </div>
         );
     }
