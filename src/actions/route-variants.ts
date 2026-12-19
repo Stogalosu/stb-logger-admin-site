@@ -13,12 +13,14 @@ export async function getVariantStops(variant: RouteVariant): Promise<{ routeSto
         .orderBy((s) => s.sequence.asc())
         .all();
 
-    const result = routeStops.map(async (routeStop) => ({
-        routeStop,
-        stop: (await db.orm.public.Stop.where({ id: routeStop.stopId }).all())[0] as Stop
-    }));
+    const result = await Promise.all(
+        routeStops.map(async (routeStop) => ({
+            routeStop,
+            stop: (await db.orm.public.Stop.where({ id: routeStop.stopId }).all())[0] as Stop
+        }))
+    );
 
-    return result;
+    return await result;
 }
 
 export async function getLineData(line: Line): Promise<LineData> {
@@ -26,10 +28,12 @@ export async function getLineData(line: Line): Promise<LineData> {
 
     const result = {
         line,
-        variants: variants.map(async (variant) => ({
-            data: variant,
-            stops: await getVariantStops(variant)
-        })),
+        variants: await Promise.all(
+            variants.map(async (variant) => ({
+                data: variant,
+                stops: await getVariantStops(variant),
+            }))
+        ),
     };
 
     return result;
