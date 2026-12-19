@@ -4,7 +4,35 @@ import { db } from '@/prisma/db';
 import { addLine } from './lines';
 
 export async function getVariantsForLine(line: Line): Promise<RouteVariant[]> {
+    return await db.orm.public.RouteVariant.where({ lineId: line.id }).all() as RouteVariant[];
+}
 
+export async function getVariantStops(variant: RouteVariant): Promise<{ routeStop: RouteStop, stop: Stop }[]> {
+    const routeStops: RouteStop[] = await db.orm.public.RouteStop
+        .where({ variantId: variant.id })
+        .orderBy((s) => s.sequence.asc())
+        .all();
+
+    const result = routeStops.map(async (routeStop) => ({
+        routeStop,
+        stop: (await db.orm.public.Stop.where({ id: routeStop.stopId }).all())[0] as Stop
+    }));
+
+    return result;
+}
+
+export async function getLineData(line: Line): Promise<LineData> {
+    const variants = await getVariantsForLine(line);
+
+    const result = {
+        line,
+        variants: variants.map(async (variant) => ({
+            data: variant,
+            stops: await getVariantStops(variant)
+        })),
+    };
+
+    return result;
 }
 
 export async function getNextVariantId(): Promise<number> {
