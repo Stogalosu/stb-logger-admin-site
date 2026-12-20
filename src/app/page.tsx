@@ -8,6 +8,7 @@ import { getStops } from "@/actions/stops";
 import { getLineData } from "@/actions/route-variants";
 import { redirect } from "next/navigation";
 
+export const dynamic = 'force-dynamic';
 export default async function Home({ searchParams }: { searchParams: Promise<{ lineId?: string, s?: string, err?: string }> }) {
     const { lineId, s, err } = await searchParams;
     const lines = await getLines();

@@ -2,6 +2,7 @@ import StopList from "./_components/stop-list";
 import AddStopsMap from "./_components/add-stops-map";
 import { getStops } from "@/actions/stops";
 
+export const dynamic = 'force-dynamic';
 export default async function AddStops({ searchParams }: { searchParams: Promise<{ out?: string }> }) {
     const { out } = await searchParams;
     const outbound = out != "false";

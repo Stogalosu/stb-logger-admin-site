@@ -3,6 +3,7 @@ import SearchStops from "./_components/search-stops";
 import UpdateStops from "./_components/update-stops";
 import { getStops } from "@/actions/stops";
 
+export const dynamic = 'force-dynamic';
 export default async function ManageStops() {
     const stops = await getStops();
 

@@ -1,6 +1,7 @@
 import NewLineForm from "./_components/new-line-form";
 import { getLines } from "@/actions/lines";
 
+export const dynamic = 'force-dynamic';
 export default async function NewLine() {
     const lines = await getLines();
     return (
