@@ -9,6 +9,7 @@ import {
     TabsList,
     TabsTrigger,
 } from "@/components/ui/tabs";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import MapProvider from "@/lib/mapbox/provider";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
@@ -53,15 +54,44 @@ export default function LinePreview({ lineData }: { lineData: LineData | undefin
                         </TabsList>
                         {variants.map((variant) => (
                             <TabsContent key={variant.data.id} value={variant.data.id} className="pt-4">
-                                <Card className="w-full p-10">
-                                    <CardTitle>
-                                        <p className="text-5xl font-bold">Line {line.name}</p>
-                                    </CardTitle>
-                                    <CardContent>
-
-                                    </CardContent>
-                                    <span className="text-lg">Type: {line.type}</span>
-                                    <span className="text-lg">Length: WIP</span>
+                                <Card className="flex flex-row w-full p-10 gap-6">
+                                    <div className="flex flex-col gap-1">
+                                        <b className="text-2xl pb-4">Line {line.name}</b>
+                                        <span><b>Line ID: </b>{line.id}</span>
+                                        <span><b>Type: </b>{line.type}</span>
+                                        <span><b>Length: </b>WIP</span>
+                                    </div>
+                                    <div className="flex flex-col gap-1">
+                                        <b className="text-2xl pb-4">Variant {variant.data.name}</b>
+                                        <span><b>Variant ID: </b>{variant.data.id}</span>
+                                        <span><b>Schedule type: </b>{variant.data.scheduleType}</span>
+                                        <span><b>Direction: </b>{variant.data.direction}</span>
+                                    </div>
+                                    <div className="flex flex-col gap-1">
+                                        <b className="text-2xl">Stops</b>
+                                        <div className="max-h-32 overflow-y-auto">
+                                            <Table>
+                                                <TableHeader>
+                                                    <TableRow>
+                                                        <TableHead>ID</TableHead>
+                                                        <TableHead>Name</TableHead>
+                                                        <TableHead>Sequence</TableHead>
+                                                        <TableHead>Fraction</TableHead>
+                                                    </TableRow>
+                                                </TableHeader>
+                                                <TableBody>
+                                                    {variant.stops.map((e) => (
+                                                        <TableRow key={e.stop.id}>
+                                                            <TableCell>{e.stop.id}</TableCell>
+                                                            <TableCell>{e.stop.name}</TableCell>
+                                                            <TableCell>{e.routeStop.sequence}</TableCell>
+                                                            <TableCell>{e.routeStop.fraction}</TableCell>
+                                                        </TableRow>
+                                                    ))}
+                                                </TableBody>
+                                            </Table>
+                                        </div>
+                                    </div>
                                 </Card>
                             </TabsContent>
                         ))}
