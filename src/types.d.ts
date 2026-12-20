@@ -39,6 +39,17 @@ declare global {
         fraction: number;
     }
 
+    interface LineData {
+        line: Line;
+        variants: {
+            data: RouteVariant,
+            stops: {
+                routeStop: RouteStop,
+                stop: Stop
+            }[]
+        }[];
+    }
+
     interface NewLineData {
         line: Line | null;
         varName: string | null;
