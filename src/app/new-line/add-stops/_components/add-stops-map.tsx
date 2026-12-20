@@ -7,20 +7,27 @@ import { useRef, useEffect } from "react";
 import { useMap } from "@/context/map-context";
 import { toast } from "@/components/ui/toast";
 import getLineColor from "@/line-colors";
-import { Geometry } from '@prisma/orm-extension-postgis/geojson';
+import type { Geometry as PrismaGeometry } from '@prisma/orm-extension-postgis/geojson';
+import type { Geometry as GeoJSONGeometry } from 'geojson';
 import * as turf from '@turf/turf';
 
 const STOPS_SOURCE_ID = 'stb-stops';
 const PATH_SOURCE_ID = 'variant-path';
 
-function getFraction(path: Geometry, stop: Stop): number {
+function getFraction(path: PrismaGeometry, stop: Stop): number {
     if (path.type !== 'LineString') {
         throw new Error(`Expected LineString, got ${path.type}`);
     }
-    const stopCoords = stop.location.coordinates;
+    if (stop.location.type !== 'Point') {
+        throw new Error(`Expected Point, got ${stop.location.type}`);
+    }
+    const [lng, lat] = stop.location.coordinates;
+    const point = turf.point([lng, lat]);
 
-    const snapped = turf.nearestPointOnLine(path, turf.point([stopCoords[0], stopCoords[1]]), { units: 'meters' });
-    const total = turf.length(path, { units: 'meters' });
+    const line = turf.lineString(path.coordinates.map((c) => [...c]));
+
+    const snapped = turf.nearestPointOnLine(line, point, { units: 'meters' });
+    const total = turf.length(line, { units: 'meters' });
 
     const result = snapped.properties.location / total;
     return Number(result.toFixed(4));
@@ -119,7 +126,7 @@ function StopLayer({ stops, outbound }: { stops: Stop[], outbound: boolean }) {
                     {
                         type: "Feature",
                         id: variant.id,
-                        geometry: variant.path,
+                        geometry: variant.path as unknown as GeoJSONGeometry,
                         properties: {
                             id: variant.id,
                             lineId: variant.lineId,
@@ -132,11 +139,12 @@ function StopLayer({ stops, outbound }: { stops: Stop[], outbound: boolean }) {
             });
 
         const onClick = (e: mapboxgl.MapMouseEvent & { features?: mapboxgl.MapboxGeoJSONFeature[] }) => {
-            const stopId: number = e.features[0].id;
+            const stopId = Number(e.features?.[0]?.id);
+            if (Number.isNaN(stopId)) return;
 
             context.setData((prev: NewLineData) => {
                 const idx = outbound ? 0 : 1;
-                const variantId = (outbound ? prev.outbound : prev.inbound)?.id;
+                const variantId = (outbound ? prev.outbound : prev.inbound)?.id ?? 0;
                 const variant = outbound ? prev.outbound : prev.inbound;
                 const stop = stops.find((s) => s.id == stopId);
                 const current = prev.routeStops ?? [[], []];
@@ -160,16 +168,19 @@ function StopLayer({ stops, outbound }: { stops: Stop[], outbound: boolean }) {
                     }
                 ];
 
-                const routeStops = [...current];
-                routeStops[idx] = nextList;
+                const [out, inn] = current;
+                const routeStops: [RouteStop[], RouteStop[]] = outbound
+                    ? [nextList, inn]
+                    : [out, nextList];
 
                 return { ...prev, routeStops };
             });
         };
 
         map.on('click', 'stb-stops-points', onClick);
-        return () =>
+        return () => {
             map.off('click', 'stb-stops-points', onClick);
+        }
     }, [map, outbound]);
 
     useEffect(() => {
@@ -180,7 +191,7 @@ function StopLayer({ stops, outbound }: { stops: Stop[], outbound: boolean }) {
             features: stops.map((stop) => ({
                 type: "Feature",
                 id: stop.id,
-                geometry: stop.location,
+                geometry: stop.location as unknown as GeoJSONGeometry,
                 properties: {
                     id: stop.id,
                     name: stop.name,

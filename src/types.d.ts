@@ -1,13 +1,14 @@
 import { Geometry } from '@prisma/orm-extension-postgis/geojson';
 
 declare global {
-    enum LineType {
-        Tram = "tram",
-        Trolleybus = "trolleybus",
-        Bus = "bus",
-        NightBus = "night-bus",
-        Subway = "subway"
-    }
+    // enum LineType {
+    //     Tram = "tram",
+    //     Trolleybus = "trolleybus",
+    //     Bus = "bus",
+    //     NightBus = "night-bus",
+    //     Subway = "subway"
+    // }
+    type LineType = "tram" | "trolleybus" | "bus" | "night-bus" | "subway";
 
     interface Line {
         id: number;
@@ -60,7 +61,7 @@ declare global {
 
     interface NewLineContextType {
         data: NewLineData;
-        setData: (data: NewLineData) => void;
+        setData: React.Dispatch<React.SetStateAction<NewLineData>>;
         loaded: boolean;
         clearCache: () => void;
     }

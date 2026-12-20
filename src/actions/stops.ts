@@ -3,6 +3,7 @@
 import { unstable_cache } from 'next/cache';
 import { db } from '@/prisma/db';
 import { point } from '@prisma/orm-extension-postgis/geojson';
+import { and } from '@prisma/orm-postgres/orm-client';
 
 const getStopsCache = (lastUpdatedTime: number) =>
     unstable_cache(
@@ -14,7 +15,7 @@ const getStopsCache = (lastUpdatedTime: number) =>
     )();
 
 export async function getStops() {
-    const timeNow = Math.floor(Date.now() / 1000);
+    const timeNow = Date.now();
     let lastUpdatedMeta = await db.orm.public.Metadata.where({ key: 'stops_last_updated' }).first();
     if(lastUpdatedMeta == null) {
         await db.orm.public.Metadata.create({
@@ -23,7 +24,7 @@ export async function getStops() {
         });
         lastUpdatedMeta = await db.orm.public.Metadata.where({ key: 'stops_last_updated' }).first();
     }
-    const lastUpdatedTime = lastUpdatedMeta?.updatedAt ?? timeNow;
+    const lastUpdatedTime = Math.floor((lastUpdatedMeta?.updatedAt.getTime() ?? timeNow) / 1000);
 
     return await getStopsCache(lastUpdatedTime);
 }

@@ -1,4 +1,4 @@
-export default function getLineColor(type: LineType | null) {
+export default function getLineColor(type: LineType | null | undefined) {
     switch (type) {
         case 'tram': return '#be1622';
         case 'trolleybus': return '#008d36'

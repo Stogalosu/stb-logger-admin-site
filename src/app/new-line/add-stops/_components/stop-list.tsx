@@ -53,9 +53,11 @@ export default function StopList({ outbound, stops }: { outbound: boolean, stops
     const routeStops = context.data.routeStops?.[outbound ? 0 : 1] ?? [];
     function setRouteStops(value: RouteStop[]) {
         context.setData((prev) => {
-            const next = [...(prev.routeStops ?? [[], []])];
-            next[outbound ? 0 : 1] = value;
-            return { ...prev, routeStops: next };
+            const [out, inn] = prev.routeStops ?? [[], []];
+            const routeStops: [RouteStop[], RouteStop[]] = outbound
+                ? [value, inn]
+                : [out, value];
+            return { ...prev, routeStops };
         });
     }
     function getStopName(stopId: number) {
@@ -64,7 +66,7 @@ export default function StopList({ outbound, stops }: { outbound: boolean, stops
     }
 
     function deleteStop(routeStop: RouteStop) {
-        const list = context.data.routeStops?.[outbound ? 0 : 1];
+        const list = context.data.routeStops?.[outbound ? 0 : 1] ?? [];
         const newList = list?.filter((s) => s.stopId != routeStop.stopId);
         setRouteStops(newList);
     }
@@ -96,7 +98,7 @@ export default function StopList({ outbound, stops }: { outbound: boolean, stops
                 }
                 context.clearCache();
                 router.push('/');
-                resolve();
+                resolve(true);
             } catch (e) {
                 reject(e);
             }
@@ -119,7 +121,7 @@ export default function StopList({ outbound, stops }: { outbound: boolean, stops
                     id="stop-list"
                     value={routeStops}
                     onValueChange={setRouteStops}
-                    getItemValue={(stop) => stop.stopId}
+                    getItemValue={(stop) => stop.stopId.toString()}
                 >
                     <Card>
                         <CardHeader>
@@ -177,10 +179,10 @@ export default function StopList({ outbound, stops }: { outbound: boolean, stops
                             <Separator/>
                         </CardHeader>
 
-                        {routeStops != 0 ?
+                        {routeStops.length != 0 ?
                             routeStops.map((stop, i) => (
                                 <CardContent key={stop.stopId}>
-                                    <SortableItem value={stop.stopId}>
+                                    <SortableItem value={stop.stopId.toString()}>
                                         <div className="flex flex-row w-full gap-4 justify-between items-center pb-5">
                                             <div>
                                                 <b>{i+1}.</b> {getStopName(stop.stopId)} - {stop.stopId}

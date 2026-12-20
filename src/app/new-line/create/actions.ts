@@ -38,7 +38,7 @@ async function processGpx(outboundFile: File, inboundFile: File): Promise<{ data
         type: outboundGeoJson.features[0].geometry.type,
         coordinates: outboundGeoJson.features[0].geometry.coordinates,
         srid: 4326
-    } as Geometry;
+    } as unknown as Geometry;
     const outboundVariant: RouteVariant = {
         id: nextId,
         lineId: 0,
@@ -52,7 +52,7 @@ async function processGpx(outboundFile: File, inboundFile: File): Promise<{ data
         type: inboundGeoJson.features[0].geometry.type,
         coordinates: inboundGeoJson.features[0].geometry.coordinates,
         srid: 4326
-    } as Geometry;
+    } as unknown as Geometry;
     const inboundVariant: RouteVariant = {
         id: nextId + 1,
         lineId: 0,
@@ -96,10 +96,10 @@ export async function processFormData(formData: FormData): Promise<{ data: { lin
 
     if (name == '') return { data: null, error: 'Cannot create line with no name!' };
     else {
-        const lineById: Line = lines.find((l) => l.id == id);
-        const lineByName: Line = lines.find((l) => l.name == name);
-        if (lineById == null) {
-            if(lineByName == null) createLine = true;
+        const lineById = lines.find((l) => l.id == id);
+        const lineByName = lines.find((l) => l.name == name);
+        if (!lineById) {
+            if(!lineByName) createLine = true;
             else return { data: null, error: 'ID doesn\'t match existing line!' };
         } else {
             if (lineById.name != name)

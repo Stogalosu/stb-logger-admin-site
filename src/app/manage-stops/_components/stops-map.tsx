@@ -6,6 +6,7 @@ import { useMap } from "@/context/map-context";
 import { useRef, useEffect } from "react";
 import getLineColor from "@/line-colors";
 import type mapboxgl from "mapbox-gl";
+import type { Geometry as GeoJSONGeometry } from 'geojson';
 
 const SOURCE_ID = 'stb-stops';
 
@@ -48,7 +49,7 @@ function StopLayer({ stops }: { stops: Stop[] }) {
             features: stops.map((stop) => ({
                 type: "Feature",
                 id: stop.id,
-                geometry: stop.location,
+                geometry: stop.location as unknown as GeoJSONGeometry,
                 properties: {
                     id: stop.id,
                     name: stop.name,

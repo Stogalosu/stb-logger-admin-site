@@ -95,11 +95,12 @@ export default function NewLineForm({ lines }: { lines: Line[] }) {
                         reject(new Error(result.error));
                         return;
                     }
-                    newLineContext.setData({
+                    newLineContext.setData((prev) => ({
+                        ...prev,
                         line: result.data!!.line!!,
                         outbound: result.data!!.outbound!!,
                         inbound: result.data!!.inbound!!
-                    });
+                    }));
                     router.push('/new-line/add-stops?out=true');
                     resolve(true);
                 } catch (error) {
@@ -133,10 +134,10 @@ export default function NewLineForm({ lines }: { lines: Line[] }) {
                 setInfoColor('');
                 return;
             } else {
-                const lineById: Line = lines.find((l) => l.id == Number(id));
-                const lineByName: Line = lines.find((l) => l.name == name);
-                if (lineById == null) {
-                    if(lineByName == null) {
+                const lineById = lines.find((l) => l.id == Number(id));
+                const lineByName = lines.find((l) => l.name == name);
+                if (!lineById) {
+                    if(!lineByName) {
                         setInfoText('No line already exists with this ID. A new one will be created.');
                         setInfoColor('green');
                         return;

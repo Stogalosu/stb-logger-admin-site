@@ -13,7 +13,7 @@ const getLinesCache = (lastUpdatedTime: number) =>
     )();
 
 export async function getLines() {
-    const timeNow = Math.floor(Date.now() / 1000);
+    const timeNow = Date.now();
     let lastUpdatedMeta = await db.orm.public.Metadata.where({ key: 'lines_last_updated' }).first();
     if(lastUpdatedMeta == null) {
         await db.orm.public.Metadata.create({
@@ -22,7 +22,7 @@ export async function getLines() {
         });
         lastUpdatedMeta = await db.orm.public.Metadata.where({ key: 'lines_last_updated' }).first();
     }
-    const lastUpdatedTime = lastUpdatedMeta?.updatedAt ?? timeNow;
+    const lastUpdatedTime = Math.floor((lastUpdatedMeta?.updatedAt.getTime() ?? timeNow) / 1000);
 
     return await getLinesCache(lastUpdatedTime);
 }

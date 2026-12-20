@@ -11,10 +11,12 @@ import {
 } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import MapProvider from "@/lib/mapbox/provider";
+import getLineColor from "@/line-colors";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useNewLineContext } from "@/app/new-line/_context/new-line-context";
 import { useMap } from "@/context/map-context";
+import type { Geometry } from "geojson";
 
 const PATH_SOURCE_ID = 'variant-path';
 const STOPS_SOURCE_ID = 'variant-stops';
@@ -107,7 +109,7 @@ function MapLayers({ line, variant }: { line: Line, variant: { data: RouteVarian
             features: [{
                 type: "Feature",
                 id: variant.data.id,
-                geometry: variant.data.path,
+                geometry: variant.data.path as unknown as Geometry,
                 properties: {
                     id: variant.data.id,
                     name: variant.data.name,
@@ -123,7 +125,7 @@ function MapLayers({ line, variant }: { line: Line, variant: { data: RouteVarian
             features: variant.stops.map((e) => ({
                 type: "Feature",
                 id: e.stop.id,
-                geometry: e.stop.location,
+                geometry: e.stop.location as unknown as Geometry,
                 properties: {
                     id: e.stop.id,
                     name: e.stop.name,
