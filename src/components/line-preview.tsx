@@ -192,7 +192,7 @@ export default function LinePreview({ lineData }: { lineData: LineData | undefin
                         </TabsList>
                         {variants.map((variant) => (
                             <TabsContent key={variant.data.id} value={variant.data.id} className="pt-4">
-                                <Card className="flex flex-row w-full p-10 gap-6">
+                                <Card className="flex flex-row w-full p-10 gap-6 justify-around">
                                     <div className="flex flex-col gap-1">
                                         <b className="text-2xl pb-4">Line {line.name}</b>
                                         <span><b>Line ID: </b>{line.id}</span>
@@ -200,7 +200,7 @@ export default function LinePreview({ lineData }: { lineData: LineData | undefin
                                         <span><b>Length: </b>WIP</span>
                                     </div>
                                     <div className="flex flex-col gap-1">
-                                        <b className="text-2xl pb-4">Variant {variant.data.name}</b>
+                                        <b className="text-2xl pb-4">{variant.data.name}</b>
                                         <span><b>Variant ID: </b>{variant.data.id}</span>
                                         <span><b>Schedule type: </b>{variant.data.scheduleType}</span>
                                         <span><b>Direction: </b>{variant.data.direction}</span>
@@ -213,7 +213,7 @@ export default function LinePreview({ lineData }: { lineData: LineData | undefin
                                                     <TableRow>
                                                         <TableHead>ID</TableHead>
                                                         <TableHead>Name</TableHead>
-                                                        <TableHead>Sequence</TableHead>
+                                                        <TableHead>Seq.</TableHead>
                                                         <TableHead>Fraction</TableHead>
                                                     </TableRow>
                                                 </TableHeader>
