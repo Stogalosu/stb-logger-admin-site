@@ -6,8 +6,11 @@ import MapProvider from "@/lib/mapbox/provider";
 import { useRef, useEffect } from "react";
 import { useMap } from "@/context/map-context";
 import { toast } from "@/components/ui/toast";
+import { Geometry } from '@prisma/orm-extension-postgis/geojson';
+import * as turf from '@turf/turf';
 
-const SOURCE_ID = 'stb-stops';
+const STOPS_SOURCE_ID = 'stb-stops';
+const PATH_SOURCE_ID = 'variant-path';
 
 const lineColors: Record<LineType, string> = {
     'tram': '#da0b35',
@@ -15,6 +18,19 @@ const lineColors: Record<LineType, string> = {
     'bus': 'blue',
     'night-bus': 'dark-blue',
     'subway': 'black'
+}
+
+function getFraction(path: Geometry, stop: Stop): number {
+    if (path.type !== 'LineString') {
+        throw new Error(`Expected LineString, got ${path.type}`);
+    }
+    const stopCoords = stop.location.coordinates;
+
+    const snapped = turf.nearestPointOnLine(path, turf.point([stopCoords[0], stopCoords[1]]), { units: 'meters' });
+    const total = turf.length(path, { units: 'meters' });
+
+    const result = snapped.properties.location / total;
+    return Number(result.toFixed(4));
 }
 
 function StopLayer({ stops, outbound }: { stops: Stop[], outbound: boolean }) {
@@ -25,7 +41,26 @@ function StopLayer({ stops, outbound }: { stops: Stop[], outbound: boolean }) {
     useEffect(() => {
         if (!map) return;
 
-        map.addSource(SOURCE_ID, {
+        map.addSource(PATH_SOURCE_ID, {
+            type: "geojson",
+            data: { type: "FeatureCollection", features: [] }
+        });
+
+        map.addLayer({
+            id: PATH_SOURCE_ID,
+            type: "line",
+            source: PATH_SOURCE_ID,
+            layout: {
+                'line-cap': 'round'
+            },
+            paint: {
+                'line-color': lineColors[context.data.line?.type] ?? 'black',
+                'line-opacity': 1,
+                'line-width': 2
+            }
+        });
+
+        map.addSource(STOPS_SOURCE_ID, {
             type: "geojson",
             data: { type: "FeatureCollection", features: [] },
         });
@@ -33,7 +68,7 @@ function StopLayer({ stops, outbound }: { stops: Stop[], outbound: boolean }) {
         map.addLayer({
             id: 'stb-stops-points',
             type: "circle",
-            source: SOURCE_ID,
+            source: STOPS_SOURCE_ID,
             paint: {
                 "circle-radius": 4,
                 "circle-color": "#2563eb",
@@ -45,7 +80,7 @@ function StopLayer({ stops, outbound }: { stops: Stop[], outbound: boolean }) {
         map.addLayer({
             id: 'stb-stops-names',
             type: "symbol",
-            source: SOURCE_ID,
+            source: STOPS_SOURCE_ID,
             layout: {
                 'text-field': [
                     'concat',
@@ -75,51 +110,33 @@ function StopLayer({ stops, outbound }: { stops: Stop[], outbound: boolean }) {
             if (!map.getStyle()) return; // map already removed
             if (map.getLayer('stb-stops-names')) map.removeLayer('stb-stops-names');
             if (map.getLayer('stb-stops-points')) map.removeLayer('stb-stops-points');
-            if (map.getSource(SOURCE_ID)) map.removeSource(SOURCE_ID);
+            if (map.getSource(STOPS_SOURCE_ID)) map.removeSource(STOPS_SOURCE_ID);
         };
     }, [map]);
 
     useEffect(() => {
         if(!map) return;
         const variant = outbound ? context.data.outbound : context.data.inbound;
-        const variantSource = `${outbound ? "outbound" : "inbound"}-path`;
+        const pathSource = map.getSource(PATH_SOURCE_ID) as mapboxgl.GeoJSONSource | undefined;
 
-        if(variant) {
-            map.addSource(variantSource, {
-                type: "geojson",
-                data: {
-                    type: "FeatureCollection",
-                    features: [
-                        {
-                            type: "Feature",
+        if(variant && pathSource)
+            pathSource.setData({
+                type: "FeatureCollection",
+                features: [
+                    {
+                        type: "Feature",
+                        id: variant.id,
+                        geometry: variant.path,
+                        properties: {
                             id: variant.id,
-                            geometry: variant.path,
-                            properties: {
-                                id: variant.id,
-                                lineId: variant.lineId,
-                                direction: variant.direction,
-                                name: variant.name,
-                                scheduleType: variant.scheduleType
-                            }
+                            lineId: variant.lineId,
+                            direction: variant.direction,
+                            name: variant.name,
+                            scheduleType: variant.scheduleType
                         }
-                    ]
-                }
+                    }
+                ]
             });
-
-            map.addLayer({
-                id: variantSource,
-                type: "line",
-                source: variantSource,
-                layout: {
-                    'line-cap': 'round'
-                },
-                paint: {
-                    'line-color': lineColors[context.data.line?.type] ?? 'black',
-                    'line-opacity': 1,
-                    'line-width': 2
-                }
-            });
-        }
 
         const onClick = (e: mapboxgl.MapMouseEvent & { features?: mapboxgl.MapboxGeoJSONFeature[] }) => {
             const stopId: number = e.features[0].id;
@@ -127,6 +144,8 @@ function StopLayer({ stops, outbound }: { stops: Stop[], outbound: boolean }) {
             context.setData((prev: NewLineData) => {
                 const idx = outbound ? 0 : 1;
                 const variantId = (outbound ? prev.outbound : prev.inbound)?.id;
+                const variant = outbound ? prev.outbound : prev.inbound;
+                const stop = stops.find((s) => s.id == stopId);
                 const current = prev.routeStops ?? [[], []];
 
                 const check = current[idx].find((stop) => stop.stopId == stopId);
@@ -140,7 +159,12 @@ function StopLayer({ stops, outbound }: { stops: Stop[], outbound: boolean }) {
 
                 const nextList = [
                     ...current[idx],
-                    { variantId, stopId, sequence: current[idx].length + 1, fraction: 0.0 },
+                    {
+                        variantId,
+                        stopId,
+                        sequence: current[idx].length + 1,
+                        fraction: getFraction(variant!!.path, stop!!)
+                    }
                 ];
 
                 const routeStops = [...current];
@@ -157,8 +181,8 @@ function StopLayer({ stops, outbound }: { stops: Stop[], outbound: boolean }) {
 
     useEffect(() => {
         if (!map) return;
-        const source = map.getSource(SOURCE_ID) as mapboxgl.GeoJSONSource | undefined;
-        source?.setData({
+        const stopsSource = map.getSource(STOPS_SOURCE_ID) as mapboxgl.GeoJSONSource | undefined;
+        stopsSource?.setData({
             type: "FeatureCollection",
             features: stops.map((stop) => ({
                 type: "Feature",
