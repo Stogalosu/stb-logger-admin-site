@@ -1,7 +1,6 @@
 'use client';
 
 import { useNewLineContext } from "../../_context/new-line-context";
-import EditPathCard from "@/components/edit-path-card";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Trash, GripVerticalIcon, Check, Pencil } from "lucide-react";
