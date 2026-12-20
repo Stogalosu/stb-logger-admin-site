@@ -214,31 +214,6 @@ export default function NewLineForm({ lines }: { lines: Line[] }) {
                     <FieldDescription>Autocomplete is WIP</FieldDescription>
                 </Field>
 
-                <div className="flex flex-row gap-8">
-                    <Field>
-                        <FieldLabel htmlFor="from">From</FieldLabel>
-                        <Input
-                            id="from"
-                            name="from"
-                            type="text"
-                            placeholder="Faur"
-                            required
-                        />
-                        <FieldDescription>Start of route</FieldDescription>
-                    </Field>
-                    <Field>
-                        <FieldLabel htmlFor="to">To</FieldLabel>
-                        <Input
-                            id="to"
-                            name="to"
-                            type="text"
-                            placeholder="Sala Palatului"
-                            required
-                        />
-                        <FieldDescription>End of route</FieldDescription>
-                    </Field>
-                </div>
-
                 <Field data-invalid={!outboundValid ? "true" : "false"}>
                     <FieldLabel htmlFor="outbound">Outbound route GPX file</FieldLabel>
                     <Input
