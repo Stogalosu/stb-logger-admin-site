@@ -12,10 +12,38 @@ import {
 } from "@/components/reui/sortable";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toast } from "@/components/ui/toast";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createRouteVariant } from "@/actions/route-variants";
+
+function DeleteButton({ onDelete }: { onDelete: () => void }) {
+    return (
+        <Popover>
+            <PopoverTrigger
+                render={
+                    <Button
+                        variant="destructive"
+                        size="icon"
+                    >
+                        <Trash/>
+                    </Button>
+                }
+            />
+            <PopoverContent align="start" className="flex flex-row items-center">
+                <b>Are you sure you want to delete this stop?</b>
+                <Button
+                    variant="destructive"
+                    className="max-w-20 self-end"
+                    onClick={onDelete}
+                >
+                    Delete
+                </Button>
+            </PopoverContent>
+        </Popover>
+    );
+}
 
 export default function StopList({ outbound, stops }: { outbound: boolean, stops: Stop[] }) {
     const router = useRouter();
@@ -33,6 +61,12 @@ export default function StopList({ outbound, stops }: { outbound: boolean, stops
     function getStopName(stopId: number) {
         const stop = stops.find((s) => s.id == stopId) ?? stops[0];
         return stop.name;
+    }
+
+    function deleteStop(routeStop: RouteStop) {
+        const list = context.data.routeStops?.[outbound ? 0 : 1];
+        const newList = list?.filter((s) => s.stopId != routeStop.stopId);
+        setRouteStops(newList);
     }
 
     useEffect(() => {
@@ -157,12 +191,9 @@ export default function StopList({ outbound, stops }: { outbound: boolean, stops
                                                 <SortableItemHandle className="text-muted-foreground hover:text-foreground">
                                                     <GripVerticalIcon className="h-4 w-4" />
                                                 </SortableItemHandle>
-                                                <Button
-                                                    variant="destructive"
-                                                    size="icon"
-                                                >
-                                                    <Trash/>
-                                                </Button>
+                                                <DeleteButton
+                                                    onDelete={() => deleteStop(stop)}
+                                                />
                                             </div>
                                         </div>
                                     </SortableItem>
