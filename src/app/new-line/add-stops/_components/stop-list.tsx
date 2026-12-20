@@ -91,11 +91,9 @@ export default function StopList({ outbound, stops }: { outbound: boolean, stops
                         name: `${context.data.varName} Inbound`
                     }
                 ];
-                await Promise.all(
-                    variants.map((variant, i) =>
-                        createRouteVariant(variant, context.data.routeStops!![i], context.data.line!!)
-                    )
-                );
+                for (let i = 0; i < variants.length; i++) {
+                    await createRouteVariant(variants[i], context.data.routeStops!![i], context.data.line!!);
+                }
                 context.clearCache();
                 router.push('/');
                 resolve();

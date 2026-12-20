@@ -50,7 +50,6 @@ export async function createRouteVariant(variant: RouteVariant, routeStops: Rout
         await addLine(line);
 
     await db.orm.public.RouteVariant.create({
-        id: variant.id,
         direction: variant.direction,
         name: variant.name,
         scheduleType: variant.scheduleType,
