@@ -11,6 +11,14 @@ import {
 import LineIcon from "@/components/line-icon";
 import { redirect } from "next/navigation";
 
+const lineTypeNames: Record<LineType, string> = {
+    "tram": "Tram",
+    "trolleybus": "Trolleybus",
+    "bus": "Bus",
+    "night-bus": "Night bus",
+    "subway": "Subway"
+}
+
 export default function LineCard({ line, selected }: { line: Line, selected: boolean }) {
     function onView() {
         redirect(`/?lineId=${line.id}`);
@@ -28,7 +36,7 @@ export default function LineCard({ line, selected }: { line: Line, selected: boo
                     <LineIcon line={line}/>
                     Line {line.name}
                 </CardTitle>
-                <CardDescription >{line.from} - {line.to}</CardDescription>
+                <CardDescription >{lineTypeNames[line.type] ?? ""}</CardDescription>
                 <CardAction className="flex flex-col items-center gap-1">
                     <Button variant="link" onClick={onView}>View</Button>
                     <Button>Edit</Button>
