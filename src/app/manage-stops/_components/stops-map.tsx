@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import MapProvider from "@/lib/mapbox/provider";
 import { useMap } from "@/context/map-context";
 import { useRef, useEffect } from "react";
+import getLineColor from "@/line-colors";
 import type mapboxgl from "mapbox-gl";
 
 const SOURCE_ID = 'stb-stops';
@@ -26,7 +27,7 @@ function StopLayer({ stops }: { stops: Stop[] }) {
             source: SOURCE_ID,
             paint: {
                 "circle-radius": 3,
-                "circle-color": "#2563eb",
+                "circle-color": getLineColor('bus'),
                 "circle-stroke-width": 1,
                 "circle-stroke-color": "#fff"
             },

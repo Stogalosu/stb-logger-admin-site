@@ -6,19 +6,12 @@ import MapProvider from "@/lib/mapbox/provider";
 import { useRef, useEffect } from "react";
 import { useMap } from "@/context/map-context";
 import { toast } from "@/components/ui/toast";
+import getLineColor from "@/line-colors";
 import { Geometry } from '@prisma/orm-extension-postgis/geojson';
 import * as turf from '@turf/turf';
 
 const STOPS_SOURCE_ID = 'stb-stops';
 const PATH_SOURCE_ID = 'variant-path';
-
-const lineColors: Record<LineType, string> = {
-    'tram': '#da0b35',
-    'trolleybus': 'green',
-    'bus': 'blue',
-    'night-bus': 'dark-blue',
-    'subway': 'black'
-}
 
 function getFraction(path: Geometry, stop: Stop): number {
     if (path.type !== 'LineString') {
@@ -54,7 +47,7 @@ function StopLayer({ stops, outbound }: { stops: Stop[], outbound: boolean }) {
                 'line-cap': 'round'
             },
             paint: {
-                'line-color': lineColors[context.data.line?.type] ?? 'black',
+                'line-color': getLineColor(context.data.line?.type),
                 'line-opacity': 1,
                 'line-width': 2
             }
@@ -71,7 +64,7 @@ function StopLayer({ stops, outbound }: { stops: Stop[], outbound: boolean }) {
             source: STOPS_SOURCE_ID,
             paint: {
                 "circle-radius": 4,
-                "circle-color": "#2563eb",
+                "circle-color": getLineColor('bus'),
                 "circle-stroke-width": 1,
                 "circle-stroke-color": "#fff"
             },

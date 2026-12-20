@@ -16,14 +16,6 @@ import { useEffect, useRef, useState } from "react";
 import { useNewLineContext } from "@/app/new-line/_context/new-line-context";
 import { useMap } from "@/context/map-context";
 
-const lineColors: Record<LineType, string> = {
-    'tram': '#da0b35',
-    'trolleybus': 'green',
-    'bus': 'blue',
-    'night-bus': 'dark-blue',
-    'subway': 'black'
-};
-
 const PATH_SOURCE_ID = 'variant-path';
 const STOPS_SOURCE_ID = 'variant-stops';
 const STOP_NAMES_LAYER_ID = 'variant-stop-names';
@@ -48,7 +40,7 @@ function MapLayers({ line, variant }: { line: Line, variant: { data: RouteVarian
                 'line-cap': 'round'
             },
             paint: {
-                'line-color': lineColors[line.type] ?? 'black',
+                'line-color': getLineColor(line.type),
                 'line-opacity': 1,
                 'line-width': 2
             }
@@ -65,7 +57,7 @@ function MapLayers({ line, variant }: { line: Line, variant: { data: RouteVarian
             source: STOPS_SOURCE_ID,
             paint: {
                 "circle-radius": 4,
-                "circle-color": lineColors[line.type] ?? 'black',
+                "circle-color": getLineColor(line.type),
                 "circle-stroke-width": 1,
                 "circle-stroke-color": "#fff"
             },
