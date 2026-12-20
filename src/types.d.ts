@@ -50,6 +50,7 @@ declare global {
     interface NewLineContextType {
         data: NewLineData;
         setData: (data: NewLineData) => void;
+        loaded: boolean;
         clearCache: () => void;
     }
 }

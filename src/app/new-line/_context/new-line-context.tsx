@@ -6,7 +6,7 @@ const NewLineContext = createContext<NewLineContextType | null>(null);
 
 export function NewLineProvider({ children }: { children: React.ReactNode }) {
     const [data, setData] = useState<NewLineData>({ line: null, varName: null, outbound: null, inbound: null, routeStops: null });
-    const [isInitialized, setIsInitialized] = useState(false);
+    const [loaded, setLoaded] = useState(false);
 
     useEffect(() => {
         const savedData = localStorage.getItem('new-line-context-data');
@@ -16,20 +16,20 @@ export function NewLineProvider({ children }: { children: React.ReactNode }) {
             } catch {
                 console.log('Failed to parse saved wizard data!');
             }
-        setIsInitialized(true);
+        setLoaded(true);
     }, []);
 
     useEffect(() => {
-        if(isInitialized)
+        if(loaded)
             localStorage.setItem('new-line-context-data', JSON.stringify(data));
-    }, [data, isInitialized]);
+    }, [data, loaded]);
 
     const clearCache = () => {
         localStorage.removeItem('new-line-context-data');
     };
 
     return (
-        <NewLineContext value={{ data, setData, clearCache }}>
+        <NewLineContext value={{ data, setData, loaded, clearCache }}>
             { children }
         </NewLineContext>
     );

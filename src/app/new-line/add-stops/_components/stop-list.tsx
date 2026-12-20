@@ -36,8 +36,13 @@ export default function StopList({ outbound, stops }: { outbound: boolean, stops
     }
 
     useEffect(() => {
-        if(context.data.line == null) router.replace('/new-line/create');
-    });
+        if (!context.loaded) return;
+        if (context.data.line == null) router.replace('/new-line/create');
+        if(context.data.varName) {
+            setVarName(context.data.varName);
+            setEditVarName(!context.data.varName);
+        }
+    }, [context.loaded, context.data.line, context.data.varName, router]);
 
     function onFinish() {
         const onFinishPromise = new Promise(async (resolve, reject) => {
@@ -52,9 +57,11 @@ export default function StopList({ outbound, stops }: { outbound: boolean, stops
                         name: `${context.data.varName} Inbound`
                     }
                 ];
-                variants.forEach(async (variant, i) => {
-                    await createRouteVariant(variant, context.data.routeStops!![i], context.data.line!!);
-                });
+                await Promise.all(
+                    variants.forEach(async (variant, i) => {
+                        await createRouteVariant(variant, context.data.routeStops!![i], context.data.line!!);
+                    })
+                );
                 context.clearCache();
                 router.push('/');
                 resolve();
